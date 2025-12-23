@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Camera - Виртуальная дискотека</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(45deg, #000000, #1a0033, #330033);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            animation: bgPulse 20s infinite alternate;
+        }
+
+        @keyframes bgPulse {
+            0% { background: linear-gradient(45deg, #000000, #1a0033, #330033); }
+            50% { background: linear-gradient(45deg, #1a0033, #330033, #660066); }
+            100% { background: linear-gradient(45deg, #330033, #660066, #9900cc); }
+        }
+
+        /* Анимированные частицы */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+            filter: blur(1px);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Шапка с кнопкой поделиться */
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 2px solid #ff00ff;
+            box-shadow: 0 0 30px #ff00ff;
+            animation: glow 2s infinite alternate;
+            position: relative;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px #ff00ff, 0 0 40px #ff00ff; }
+            to { box-shadow: 0 0 40px #ff00ff, 0 0 60px #ff00ff, 0 0 80px #ff00ff; }
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .share-section {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .share-link-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid #00ffff;
+        }
+
+        .share-link {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            min-width: 250px;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: linear-gradient(45deg, #00ff00, #00cc00);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(45deg, #00cc00, #009900);
+            transform: scale(1.05);
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .share-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .share-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .telegram { background: #0088cc; color: white; }
+        .whatsapp { background: #25D366; color: white; }
+        .vkontakte { background: #4C75A3; color: white; }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .logo i {
+            font-size: 4rem;
+            color: #ff00ff;
+            animation: spin 10s infinite linear;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(90deg, #ff00ff, #00ffff, #ffff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #ccccff;
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* QR код */
+        .qr-section {
+            position: absolute;
+            right: 30px;
+            top: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ffff00;
+            display: none;
+        }
+
+        .qr-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .qr-title {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #ffff00;
+            font-size: 0.9rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .user-panel, .video-grid-container, .control-panel {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid;
+            box-shadow: 0 0 20px;
+        }
+
+        .user-panel { border-color: #00ffff; box-shadow: 0 0 20px #00ffff; }
+        .video-grid-container { border-color: #ffff00; box-shadow: 0 0 20px #ffff00; }
+        .control-panel { border-color: #ff9900; box-shadow: 0 0 20px #ff9900; }
+
+        .user-card {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid #ff00ff;
+            margin: 0 auto 15px;
+            overflow: hidden;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .user-name {
+            font-size: 1.5rem;
+            color: #ffff00;
+            margin-bottom: 10px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #ff00ff;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .admin-badge {
+            background: linear-gradient(45deg, #ff0000, #ff9900);
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .video-item {
+            position: relative;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            animation: pulseBorder 3s infinite;
+        }
+
+        @keyframes pulseBorder {
+            0%, 100% { border-color: rgba(255, 0, 255, 0.5); }
+            50% { border-color: rgba(0, 255, 255, 0.8); }
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #00ff00, #00cc00);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff0000, #cc0000);
+            color: white;
+        }
+
+        .chat-panel {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .share-instructions {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        .instructions-title {
+            color: #ffff00;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .instructions-list li {
+            margin-bottom: 10px;
+            padding-left: 30px;
+            position: relative;
+            color: #ccccff;
+        }
+
+        .instructions-list li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .header-top {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .qr-section {
+                position: static;
+                margin-top: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            .share-link-container {
+                flex-direction: column;
+            }
+            .share-link {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированные частицы -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <!-- Шапка с кнопками поделиться -->
+        <header class="header">
+            <div class="header-top">
+                <div class="share-section">
+                    <div class="share-link-container">
+                        <input type="text" class="share-link" id="shareLink" 
+                               value="https://your-party.com/join" readonly>
+                        <button class="copy-btn" onclick="copyShareLink()">
+                            <i class="fas fa-copy"></i> Копировать
+                        </button>
+                    </div>
+                    
+                    <div class="share-buttons">
+                        <button class="share-btn telegram" onclick="shareToTelegram()">
+                            <i class="fab fa-telegram"></i>
+                        </button>
+                        <button class="share-btn whatsapp" onclick="shareToWhatsApp()">
+                            <i class="fab fa-whatsapp"></i>
+                        </button>
+                        <button class="share-btn vkontakte" onclick="shareToVK()">
+                            <i class="fab fa-vk"></i>
+                        </button>
+                        <button class="share-btn" style="background: #ff00ff;" onclick="toggleQR()">
+                            <i class="fas fa-qrcode"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="qr-section" id="qrSection">
+                    <div class="qr-title">Отсканируйте QR-код</div>
+                    <div id="qrcode"></div>
+                </div>
+            </div>
+
+            <div class="logo">
+                <i class="fas fa-disco-ball"></i>
+                <div>
+                    <h1>PARTY CAMERA CLUB</h1>
+                    <p class="subtitle">Виртуальная дискотека с веб-камерами | Просто отправьте ссылку друзьям!</p>
+                </div>
+                <i class="fas fa-music"></i>
+            </div>
+        </header>
+
+        <!-- Инструкция как поделиться -->
+        <div class="share-instructions">
+            <h3 class="instructions-title">
+                <i class="fas fa-share-alt"></i> Как поделиться приложением с друзьями:
+            </h3>
+            <ul class="instructions-list">
+                <li>Нажмите кнопку "Копировать" чтобы скопировать ссылку</li>
+                <li>Отправьте ссылку друзьям в Telegram, WhatsApp или VK</li>
+                <li>Или покажите QR-код - друзья отсканируют его телефоном</li>
+                <li>Друзья откроют ссылку в браузере и присоединятся к вечеринке</li>
+                <li>Ничего устанавливать не нужно - работает прямо в браузере!</li>
+            </ul>
+        </div>
+
+        <!-- Основная сетка -->
+        <div class="main-grid">
+            <!-- Левая панель: пользователь -->
+            <div class="user-panel">
+                <div class="user-card">
+                    <div class="user-avatar" id="userAvatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-name" id="userName">Гость</div>
+                    <div class="role-badge" id="roleBadge">Участник</div>
+                    <div class="status">
+                        <span class="status-dot online"></span>
+                        <span id="userStatus">Готов к вечеринке!</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="startCameraBtn">
+                    <i class="fas fa-play"></i> Включить камеру
+                </button>
+
+                <button class="btn btn-danger" id="stopCameraBtn" disabled>
+                    <i class="fas fa-stop"></i> Выключить камеру
+                </button>
+
+                <div style="margin-top: 20px;">
+                    <video id="myCamera" class="video-player" autoplay playsinline muted></video>
+                </div>
+            </div>
+
+            <!-- Центр: видео-сетка участников -->
+            <div class="video-grid-container">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h2 style="color: #ffff00;">
+                        <i class="fas fa-users"></i> Участники вечеринки
+                    </h2>
+                    <p style="color: #ccccff;">Пригласите друзей - они появятся здесь!</p>
+                </div>
+
+                <div class="video-grid" id="videoGrid">
+                    <!-- Демо-участники -->
+                    <div class="video-item">
+                        <div style="width: 100%; height: 200px; background: linear-gradient(45deg, #ff00ff, #00ffff); display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="video-info">
+                            <div class="user-name-tag">
+                                <span class="status-dot online"></span>
+                                Вы (пример)
+                            </div>
+                            <div style="color: #ccccff; font-size: 0.9rem;">Включите камеру</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                    <p style="color: #00ffff;">
+                        <i class="fas fa-info-circle"></i>
+                        Отправьте ссылку друзьям, чтобы они присоединились к вечеринке!
+                    </p>
+                    <button class="btn btn-success" onclick="showInviteModal()" style="margin-top: 10px;">
+                        <i class="fas fa-share-alt"></i> Пригласить друзей
+                    </button>
+                </div>
+            </div>
+
+            <!-- Правая панель: управление -->
+            <div class="control-panel">
+                <h3 style="color: #ff9900; margin-bottom: 20px;">
+                    <i class="fas fa-cogs"></i> Управление
+                </h3>
+
+                <button class="btn btn-success" onclick="createRoom()">
+                    <i class="fas fa-plus-circle"></i> Создать комнату
+                </button>
+
+                <button class="btn btn-primary" onclick="joinRoom()">
+                    <i class="fas fa-sign-in-alt"></i> Присоединиться
+                </button>
+
+                <button class="btn" style="background: linear-gradient(45deg, #ff00ff, #9900cc);" 
+                        onclick="showSharePanel()">
+                    <i class="fas fa-paper-plane"></i> Отправить приглашение
+                </button>
+
+                <!-- Чат -->
+                <div class="chat-panel">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message message-system">
+                            Добро пожаловать! Отправьте ссылку друзьям, чтобы начать вечеринку!
+                        </div>
+                        <div class="message message-system">
+                            👉 Скопируйте ссылку сверху и отправьте в мессенджер
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Напишите сообщение..." 
+                               style="width: 100%; padding: 10px; background: rgba(255,255,255,0.1); border: 1px solid #00ff00; border-radius: 5px; color: white;">
+                        <button class="btn btn-primary" onclick="sendMessage()" style="margin-top: 10px;">
+                            <i class="fas fa-paper-plane"></i> Отправить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Футер с дополнительными кнопками поделиться -->
+        <footer class="footer">
+            <p>© 2023 PARTY CAMERA CLUB - Просто отправьте ссылку друзьям!</p>
+            
+            <div style="margin-top: 20px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                <button class="copy-btn" onclick="copyShareLink()" style="width: auto;">
+                    <i class="fas fa-link"></i> Копировать ссылку
+                </button>
+                
+                <button class="copy-btn" onclick="shareToTelegram()" style="background: #0088cc; width: auto;">
+                    <i class="fab fa-telegram"></i> Telegram
+                </button>
+                
+                <button class="copy-btn" onclick="shareToWhatsApp()" style="background: #25D366; width: auto;">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </button>
+                
+                <button class="copy-btn" onclick="shareToVK()" style="background: #4C75A3; width: auto;">
+                    <i class="fab fa-vk"></i> ВКонтакте
+                </button>
+                
+                <button class="copy-btn" onclick="shareByEmail()" style="background: #ff9900; width: auto;">
+                    <i class="fas fa-envelope"></i> Email
+                </button>
+            </div>
+            
+            <div class="privacy-note" style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.5); border-radius: 10px;">
+                <i class="fas fa-shield-alt"></i> 
+                <strong>Безопасно и приватно:</strong> Работает прямо в браузере, ничего не устанавливается, 
+                данные не сохраняются. Каждый контролирует свою камеру.
+            </div>
+        </footer>
+    </div>
+
+    <!-- Модальное окно приглашения -->
+    <div class="modal" id="inviteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: linear-gradient(45deg, #1a0033, #330033); padding: 30px; border-radius: 20px; width: 90%; max-width: 500px; border: 3px solid #ff00ff;">
+            <h2 style="color: #ff00ff; text-align: center; margin-bottom: 20px;">
+                <i class="fas fa-paper-plane"></i> Пригласить друзей
+            </h2>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="color: #00ffff; display: block; margin-bottom: 10px;">Ссылка для приглашения:</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="inviteLink" value="https://your-party.com/join" 
+                           style="flex: 1; padding: 10px; background: rgba(255,255,255,0.1); border: 2px solid #00ffff; border-radius: 5px; color: white;">
+                    <button onclick="copyInviteLink()" style="background: #00ff00; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer;">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="color: #00ffff; display: block; margin-bottom: 10px;">Готовый текст для отправки:</label>
+                <textarea id="inviteText" style="width: 100%; height: 100px; padding: 10px; background: rgba(255,255,255,0.1); border: 2px solid #00ffff; border-radius: 5px; color: white; resize: none;">
+Присоединяйся к моей виртуальной дискотеке! 🎉 
+Без установки, работает прямо в браузере.
+Включи веб-камеру и танцуй со мной! 💃🕺
+
+Ссылка: https://your-party.com/join
+
+Жду тебя на вечеринке! 🎶✨
+                </textarea>
+                <button onclick="copyInviteText()" style="background: #ff00ff; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px;">
+                    <i class="fas fa-copy"></i> Копировать текст
+                </button>
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="closeModal('inviteModal')" style="background: #ff0000; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; flex: 1;">
+                    Закрыть
+                </button>
+                <button onclick="sendQuickInvite()" style="background: #00ff00; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; flex: 1;">
+                    <i class="fas fa-paper-plane"></i> Отправить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Основные переменные
+        let currentRoom = null;
+        let userName = "Гость";
+        let userColor = '#ff00ff';
+        const avatarColors = ['#ff00ff', '#00ffff', '#ffff00', '#00ff00', '#ff9900', '#ff0000'];
+        const appUrl = window.location.href;
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            // Создаем частицы
+            createParticles();
+            
+            // Генерируем случайное имя
+            userName = generateRandomName();
+            document.getElementById('userName').textContent = userName;
+            
+            // Устанавливаем случайный цвет
+            userColor = avatarColors[Math.floor(Math.random() * avatarColors.length)];
+            document.getElementById('userAvatar').style.background = `linear-gradient(45deg, ${userColor}, ${getComplementaryColor(userColor)})`;
+            
+            // Обновляем ссылку
+            updateShareLink();
+            
+            // Генерируем QR-код
+            generateQRCode();
+            
+            // Назначаем обработчики
+            setupEventListeners();
+            
+            // Добавляем приветственное сообщение
+            addChatMessage('system', '🎉 Добро пожаловать в PARTY CAMERA CLUB!');
+            addChatMessage('system', '👉 Отправьте ссылку друзьям, чтобы начать вечеринку!');
+        });
+
+        // Создание анимированных частиц
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 80;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 8 + 2;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 10;
+                const color = ['#ff00ff', '#00ffff', '#ffff00'][Math.floor(Math.random() * 3)];
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${left}vw`;
+                particle.style.background = color;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Генерация случайного имени
+        function generateRandomName() {
+            const adjectives = ['Веселый', 'Танцующий', 'Яркий', 'Энергичный', 'Зажигательный'];
+            const nouns = ['Диско', 'Рейвер', 'Танцор', 'Светлячок', 'Неон'];
+            return `${adjectives[Math.floor(Math.random() * adjectives.length)]} ${nouns[Math.floor(Math.random() * nouns.length)]}`;
+        }
+
+        // Получение дополнительного цвета
+        function getComplementaryColor(hex) {
+            const colors = {
+                '#ff00ff': '#00ffff',
+                '#00ffff': '#ff00ff',
+                '#ffff00': '#ff00ff',
+                '#00ff00': '#ff00ff',
+                '#ff9900': '#00ffff',
+                '#ff0000': '#00ffff'
+            };
+            return colors[hex] || '#ffffff';
+        }
+
+        // Обновление ссылки для общего доступа
+        function updateShareLink() {
+            const roomPart = currentRoom ? `?room=${currentRoom}` : '';
+            const shareLink = `${window.location.origin}${window.location.pathname}${roomPart}`;
+            
+            document.getElementById('shareLink').value = shareLink;
+            document.getElementById('inviteLink').value = shareLink;
+            
+            // Обновляем текст приглашения
+            updateInviteText();
+        }
+
+        // Генерация QR-кода
+        function generateQRCode() {
+            // Если библиотека qrcode.js подключена
+            if (typeof QRCode !== 'undefined') {
+                const qrContainer = document.getElementById('qrcode');
+                qrContainer.innerHTML = '';
+                
+                new QRCode(qrContainer, {
+                    text: appUrl,
+                    width: 128,
+                    height: 128,
+                    colorDark: "#ff00ff",
+                    colorLight: "#000000",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } else {
+                // Загружаем библиотеку если нет
+                loadQRCodeLibrary();
+            }
+        }
+
+        // Загрузка библиотеки QR-кода
+        function loadQRCodeLibrary() {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js';
+            script.onload = generateQRCode;
+            document.head.appendChild(script);
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Кнопки камеры
+            document.getElementById('startCameraBtn').addEventListener('click', startCamera);
+            document.getElementById('stopCameraBtn').addEventListener('click', stopCamera);
+            
+            // Обновление имени при изменении
+            document.getElementById('userName').addEventListener('click', function() {
+                const newName = prompt('Введите ваше имя:', userName);
+                if (newName && newName.trim()) {
+                    userName = newName.trim();
+                    this.textContent = userName;
+                    updateInviteText();
+                }
+            });
+        }
+
+        // Копирование ссылки в буфер обмена
+        function copyShareLink() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            
+            navigator.clipboard.writeText(shareLink.value).then(() => {
+                showNotification('✅ Ссылка скопирована!', 'Отправьте её друзьям');
+                addChatMessage('system', 'Ссылка скопирована в буфер обмена');
+            }).catch(err => {
+                // Fallback для старых браузеров
+                document.execCommand('copy');
+                showNotification('✅ Ссылка скопирована!', 'Отправьте её друзьям');
+            });
+        }
+
+        // Копирование текста приглашения
+        function copyInviteText() {
+            const inviteText = document.getElementById('inviteText');
+            inviteText.select();
+            
+            navigator.clipboard.writeText(inviteText.value).then(() => {
+                showNotification('✅ Текст скопирован!', 'Вставьте в мессенджер');
+            });
+        }
+
+        // Копирование ссылки из модального окна
+        function copyInviteLink() {
+            const inviteLink = document.getElementById('inviteLink');
+            inviteLink.select();
+            
+            navigator.clipboard.writeText(inviteLink.value).then(() => {
+                showNotification('✅ Ссылка скопирована!', 'Отправьте друзьям');
+            });
+        }
+
+        // Обновление текста приглашения
+        function updateInviteText() {
+            const inviteText = `Присоединяйся к моей виртуальной дискотеке! 🎉 
+
+👋 Привет, это ${userName}!
+🎶 Я создал(а) крутую виртуальную дискотеку
+💃🕺 Включи веб-камеру и танцуй со мной!
+📱 Без установки - работает прямо в браузере
+
+🎊 Присоединяйся по ссылке: ${appUrl}${currentRoom ? '?room=' + currentRoom : ''}
+
+Жду тебя на вечеринке! 🎶✨
+#PartyCamera #Дискотека #Вечеринка`;
+            
+            document.getElementById('inviteText').value = inviteText;
+        }
+
+        // Поделиться в Telegram
+        function shareToTelegram() {
+            const text = encodeURIComponent(document.getElementById('inviteText').value);
+            const url = `https://t.me/share/url?url=${encodeURIComponent(appUrl)}&text=${text}`;
+            window.open(url, '_blank', 'width=600,height=400');
+            addChatMessage('system', 'Открывается Telegram для отправки приглашения...');
+        }
+
+        // Поделиться в WhatsApp
+        function shareToWhatsApp() {
+            const text = encodeURIComponent(document.getElementById('inviteText').value);
+            const url = `https://wa.me/?text=${text}`;
+            window.open(url, '_blank', 'width=600,height=400');
+            addChatMessage('system', 'Открывается WhatsApp для отправки приглашения...');
+        }
+
+        // Поделиться в VK
+        function shareToVK() {
+            const url = `https://vk.com/share.php?url=${encodeURIComponent(appUrl)}&title=Присоединяйся к моей виртуальной дискотеке!&comment=${encodeURIComponent(userName + ' приглашает на вечеринку!')}`;
+            window.open(url, '_blank', 'width=600,height=400');
+            addChatMessage('system', 'Открывается ВКонтакте для отправки приглашения...');
+        }
+
+        // Поделиться по email
+        function shareByEmail() {
+            const subject = encodeURIComponent(`${userName} приглашает на виртуальную дискотеку!`);
+            const body = encodeURIComponent(document.getElementById('inviteText').value);
+            const url = `mailto:?subject=${subject}&body=${body}`;
+            window.location.href = url;
+            addChatMessage('system', 'Открывается почтовый клиент...');
+        }
+
+        // Быстрая отправка приглашения
+        function sendQuickInvite() {
+            // Показываем варианты отправки
+            const options = [
+                { name: 'Telegram', icon: 'fab fa-telegram', color: '#0088cc', action: shareToTelegram },
+                { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: '#25D366', action: shareToWhatsApp },
+                { name: 'ВКонтакте', icon: 'fab fa-vk', color: '#4C75A3', action: shareToVK },
+                { name: 'Скопировать', icon: 'fas fa-copy', color: '#ff00ff', action: copyInviteText }
+            ];
+            
+            let optionsHTML = '<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0;">';
+            options.forEach(option => {
+                optionsHTML += `
+                    <button onclick="${option.action.name}()" 
+                            style="background: ${option.color}; color: white; border: none; padding: 15px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                        <i class="${option.icon}" style="font-size: 1.5rem;"></i>
+                        <span>${option.name}</span>
+                    </button>
+                `;
+            });
+            optionsHTML += '</div>';
+            
+            // Обновляем модальное окно
+            document.getElementById('inviteModal').innerHTML = `
+                <div style="background: linear-gradient(45deg, #1a0033, #330033); padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; border: 3px solid #ff00ff;">
+                    <h2 style="color: #ff00ff; text-align: center; margin-bottom: 10px;">
+                        <i class="fas fa-paper-plane"></i> Отправить приглашение
+                    </h2>
+                    <p style="text-align: center; color: #ccccff; margin-bottom: 20px;">
+                        Выберите способ отправки:
+                    </p>
+                    ${optionsHTML}
+                    <button onclick="closeModal('inviteModal')" 
+                            style="background: #ff0000; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px;">
+                        Закрыть
+                    </button>
+                </div>
+            `;
+        }
+
+        // Показать/скрыть QR-код
+        function toggleQR() {
+            document.getElementById('qrSection').classList.toggle('active');
+        }
+
+        // Показать модальное окно приглашения
+        function showInviteModal() {
+            document.getElementById('inviteModal').style.display = 'flex';
+        }
+
+        // Закрыть модальное окно
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Показать уведомление
+        function showNotification(title, message) {
+            // Проверяем поддержку уведомлений
+            if (!("Notification" in window)) {
+                alert(title + ": " + message);
+                return;
+            }
+            
+            // Если разрешение уже получено
+            if (Notification.permission === "granted") {
+                new Notification(title, { body: message, icon: 'https://cdn-icons-png.flaticon.com/512/2917/2917633.png' });
+            }
+            // Если разрешение не запрашивалось
+            else if (Notification.permission !== "denied") {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        new Notification(title, { body: message });
+                    }
+                });
+            }
+        }
+
+        // Создание комнаты
+        function createRoom() {
+            currentRoom = generateRoomCode();
+            document.getElementById('roleBadge').textContent = 'Создатель';
+            document.getElementById('roleBadge').classList.add('admin-badge');
+            document.getElementById('userStatus').textContent = 'Создал комнату';
+            
+            updateShareLink();
+            addChatMessage('system', `🎉 Вы создали комнату! Код: ${currentRoom}`);
+            addChatMessage('system', '📤 Отправьте ссылку друзьям, чтобы они присоединились');
+            
+            // Добавляем демо-участника
+            addDemoParticipant();
+        }
+
+        // Присоединиться к комнате
+        function joinRoom() {
+            const roomCode = prompt('Введите код комнаты:');
+            if (roomCode && roomCode.trim()) {
+                currentRoom = roomCode.trim().toUpperCase();
+                document.getElementById('userStatus').textContent = `В комнате ${currentRoom}`;
+                
+                updateShareLink();
+                addChatMessage('system', `✅ Вы присоединились к комнате ${currentRoom}`);
+                
+                // Добавляем демо-участников
+                addDemoParticipants();
+            }
+        }
+
+        // Генерация кода комнаты
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return code;
+        }
+
+        // Добавление демо-участников
+        function addDemoParticipants() {
+            const demoUsers = [
+                { name: 'Диско-Король', color: '#ff00ff' },
+                { name: 'Неоновая Фея', color: '#00ffff' },
+                { name: 'Танцор Макс', color: '#ffff00' }
+            ];
+            
+            demoUsers.forEach(user => {
+                addVideoToGrid(user.name, user.color);
+            });
+            
+            document.getElementById('onlineCount').textContent = demoUsers.length + 1;
+        }
+
+        function addDemoParticipant() {
+            addVideoToGrid('Диско-Король', '#00ffff');
+            document.getElementById('onlineCount').textContent = 2;
+        }
+
+        // Добавление видео в сетку
+        function addVideoToGrid(name, color) {
+            const videoGrid = document.getElementById('videoGrid');
+            
+            const videoItem = document.createElement('div');
+            videoItem.className = 'video-item';
+            videoItem.innerHTML = `
+                <div style="width: 100%; height: 200px; background: linear-gradient(45deg, ${color}, ${getComplementaryColor(color)}); display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="video-info">
+                    <div class="user-name-tag">
+                        <span class="status-dot online"></span>
+                        ${name}
+                    </div>
+                    <div style="color: #ccccff; font-size: 0.9rem;">Демо-участник</div>
+                </div>
+            `;
+            
+            videoGrid.appendChild(videoItem);
+        }
+
+        // Включение камеры
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true, 
+                    audio: false 
+                });
+                
+                const videoElement = document.getElementById('myCamera');
+                videoElement.srcObject = stream;
+                
+                document.getElementById('startCameraBtn').disabled = true;
+                document.getElementById('stopCameraBtn').disabled = false;
+                document.getElementById('userStatus').textContent = 'Камера активна';
+                
+                addChatMessage('system', '📹 Ваша камера включена');
+                
+            } catch (error) {
+                console.error('Ошибка камеры:', error);
+                addChatMessage('system', '❌ Не удалось включить камеру');
+            }
+        }
+
+        // Выключение камеры
+        function stopCamera() {
+            const videoElement = document.getElementById('myCamera');
+            const stream = videoElement.srcObject;
+            
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                videoElement.srcObject = null;
+            }
+            
+            document.getElementById('startCameraBtn').disabled = false;
+            document.getElementById('stopCameraBtn').disabled = true;
+            document.getElementById('userStatus').textContent = 'Камера выключена';
+            
+            addChatMessage('system', '📹 Ваша камера выключена');
+        }
+
+        // Отправка сообщения в чат
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addChatMessage('user', message);
+                input.value = '';
+            }
+        }
+
+        // Добавление сообщения в чат
+        function addChatMessage(type, message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${type}`;
+            
+            let prefix = '';
+            switch(type) {
+                case 'system':
+                    prefix = '🤖 ';
+                    break;
+                case 'user':
+                    prefix = `👤 ${userName}: `;
+                    break;
+            }
+            
+            messageDiv.textContent = prefix + message;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Показать панель поделиться
+        function showSharePanel() {
+            document.getElementById('shareLink').select();
+            showNotification('Готово!', 'Ссылка выделена - нажмите Ctrl+C чтобы скопировать');
+            
+            // Прокручиваем к шапке
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Проверка параметров URL
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const room = urlParams.get('room');
+            
+            if (room) {
+                currentRoom = room;
+                document.getElementById('userStatus').textContent = `Приглашен в ${room}`;
+                updateShareLink();
+                addChatMessage('system', `🎯 Вы приглашены в комнату ${room}`);
+                addChatMessage('system', 'Нажмите "Присоединиться" чтобы войти');
+            }
+        }
+
+        // Проверяем параметры при загрузке
+        setTimeout(checkUrlParams, 1000);
+    </script>
+</body>
+</html>
